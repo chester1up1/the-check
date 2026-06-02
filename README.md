@@ -81,7 +81,25 @@
 
 ```bash
 pnpm install
-pnpm dev
+npm run dev
+```
+
+На Windows також можна запустити однією командою з кореня:
+
+```powershell
+.\dev.cmd
+```
+
+Щоб відкрити окреме terminal-вікно і тримати проєкт запущеним там, використовуй:
+
+```powershell
+.\dev-window.cmd
+```
+
+Або через npm script:
+
+```powershell
+npm run dev:window
 ```
 
 Це запускає web-застосунок на `http://localhost:3000` і API на `http://localhost:4000`.
