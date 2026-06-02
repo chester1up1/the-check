@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { NavigationWheel } from "@/components/navigation-wheel";
+import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ type RootLayoutProps = {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="uk">
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <NavigationWheel />
       </body>

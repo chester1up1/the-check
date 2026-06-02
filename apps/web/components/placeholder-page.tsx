@@ -9,7 +9,6 @@ type PlaceholderPageProps = {
 export function PlaceholderPage({ eyebrow, title, description }: PlaceholderPageProps) {
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-20 sm:px-8">
-      <div className="ripple-layer" />
       <Card className="relative w-full max-w-3xl">
         <CardHeader>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--peach)]">{eyebrow}</p>

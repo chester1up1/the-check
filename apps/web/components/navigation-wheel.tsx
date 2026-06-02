@@ -17,7 +17,7 @@ export function NavigationWheel() {
 
   return (
     <nav aria-label="Основна навігація" className={`navigation-wheel ${isOpen ? "is-open" : ""}`}>
-      <div className="wheel-orbit" aria-hidden="true" />
+      <div aria-hidden="true" className="wheel-orbit" />
       {navigationItems.map((item) => {
         const isActive = pathname === item.href;
 
