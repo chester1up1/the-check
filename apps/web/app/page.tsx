@@ -75,6 +75,9 @@ export default function HomePage() {
               Встав посилання на трек. Ми знайдемо його на інших платформах, щоб друзі слухали там, де їм зручно.
             </p>
           </div>
+          <p className="font-[var(--font-display)] text-3xl text-[var(--primary)]">Music worth passing on.</p>
+          <div className="rounded-full border px-4 py-2 text-[var(--accent)]">Night Tape</div>
+        </div>
 
           <div className="search-panel border-t border-[var(--border)] p-3 sm:p-7">
             <Card className="mx-auto w-full max-w-xl">
@@ -193,8 +196,56 @@ export default function HomePage() {
               <span>play · share · feel · repeat · listen · connect ·&nbsp;</span>
               <span aria-hidden="true">play · share · feel · repeat · listen · connect ·&nbsp;</span>
             </div>
-          </div>
-        </aside>
+          </section>
+
+          <aside className="hidden lg:block">
+            <div className="space-y-6 p-8">
+              <section className="rounded-[28px] border bg-[var(--card)] p-5 shadow-[var(--shadow-card)]">
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="text-2xl font-semibold text-[var(--foreground)]">For you</h3>
+                  <span className="text-sm text-[var(--accent)]">View all</span>
+                </div>
+                <div className="space-y-3">
+                  {recommendations.map((item, index) => (
+                    <div key={item.title} className="flex items-center gap-3">
+                      <div className={`h-14 w-14 rounded-2xl bg-gradient-to-br ${feed[index % feed.length]?.artwork ?? "from-[#333] to-[#111]"}`} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-[var(--foreground)]">{item.title}</p>
+                        <p className="truncate text-sm text-[var(--muted-foreground)]">{item.artist}</p>
+                      </div>
+                      <span className="rounded-full border border-[rgba(77,166,255,0.24)] bg-[rgba(77,166,255,0.08)] px-2 py-1 text-xs text-[var(--accent)]">
+                        {item.score}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rounded-[28px] border bg-[var(--card)] p-5 shadow-[var(--shadow-card)]">
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="text-2xl font-semibold text-[var(--foreground)]">Friends are listening</h3>
+                  <span className="text-sm text-[var(--accent)]">View all</span>
+                </div>
+                <div className="space-y-4">
+                  {["Spencer", "India", "Jonah", "Maya"].map((name, index) => (
+                    <div key={name} className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--muted)] text-sm text-[var(--foreground)]">
+                        {name.slice(0, 1)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-[var(--foreground)]">{name}</p>
+                        <p className="truncate text-sm text-[var(--muted-foreground)]">
+                          Listening to {recommendations[index]?.title ?? "Something new"}
+                        </p>
+                      </div>
+                      <span className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]" />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </aside>
+        </div>
       </section>
     </main>
   );
