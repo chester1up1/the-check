@@ -13,6 +13,8 @@
     "@nestjs/common": "^11.1.16",
     "@nestjs/core": "^11.1.16",
     "@nestjs/platform-express": "^11.1.16",
+    "@the-check/matching": "workspace:*",
+    "@the-check/providers": "workspace:*",
     "@the-check/shared": "workspace:*",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",

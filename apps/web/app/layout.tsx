@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { NavigationWheel } from "@/components/navigation-wheel";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "The Check",
-  description: "Cross-platform music link matching for friend groups."
+  title: "Музика порятунок душі | The Check",
+  description: "Знайди улюблений трек на кожній музичній платформі."
 };
 
 type RootLayoutProps = {
@@ -12,8 +13,11 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="uk">
+      <body>
+        {children}
+        <NavigationWheel />
+      </body>
     </html>
   );
 }

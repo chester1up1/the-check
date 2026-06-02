@@ -11,9 +11,10 @@ export type NormalizedTrack = {
 export function normalizeText(value: string): string {
   return value
     .toLowerCase()
-    .replace(/\((official audio|official video|lyrics?)\)/g, "")
+    .replace(/[\[(]\s*(official\s+)?(music\s+)?(audio|video|lyrics?|lyric video)\s*[\])]/g, "")
     .replace(/\b(feat\.?|ft\.?|featuring)\b/g, "feat")
-    .replace(/[.,]/g, " ")
+    .replace(/[.,:;'"!?]/g, " ")
+    .replace(/[-‐‒–—―]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

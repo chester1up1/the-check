@@ -28,6 +28,9 @@ export const matchCandidateSchema = z.object({
   album: z.string().optional(),
   durationMs: z.number().int().positive().optional(),
   isrc: z.string().optional(),
+  artworkUrl: z.string().url().optional(),
+  releaseYear: z.number().int().optional(),
+  linkType: z.enum(["direct", "search"]).optional(),
   confidence: z.number().min(0).max(1)
 });
 

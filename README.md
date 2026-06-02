@@ -43,6 +43,23 @@ Users paste a song link from one provider and get equivalent links for the same 
 - `packages/matching`: normalization and confidence scoring
 - `packages/providers`: provider adapter contracts and provider-specific helpers
 
+## Current status
+
+The foundation scaffold is in place:
+
+- `pnpm` workspace and Turborepo scripts
+- `apps/web` Next.js App Router app with a working mock paste-to-results form
+- `apps/web` brutalist landing page with a local ripple texture and music-themed Lottie animation
+- `apps/api` NestJS app with health and mock match endpoints
+- `packages/shared` Zod schemas and shared domain types
+- `packages/matching` initial normalization, scoring, ranking logic, and tests
+- `packages/providers` provider adapter contract, provider detection, and mock adapters
+- server-side Songlink/Odesli resolution for real Apple Music, Spotify, and YouTube Music links
+
+Direct provider API integrations, database wiring, Redis caching, and auth are still pending. The first live resolver uses Songlink/Odesli server-side so the paste flow can return real cross-platform links without exposing provider credentials in the browser.
+
+Daily handoff notes are tracked in `docs/session-log.md`.
+
 ## Getting started
 
 ```bash
@@ -50,7 +67,7 @@ pnpm install
 pnpm dev
 ```
 
-This will eventually run both the web app and API through Turborepo. Current scaffold includes the workspace structure and starter modules, but provider integrations and database wiring are still pending.
+This runs the web app and API through Turborepo.
 
 ## MVP scope
 
@@ -63,8 +80,8 @@ This will eventually run both the web app and API through Turborepo. Current sca
 
 ## Suggested next build order
 
-1. Wire root workspace dependencies with `pnpm install`.
-2. Add Drizzle schema and Supabase database connection.
-3. Implement the first vertical slice for `POST /api/match-track`.
-4. Add YouTube Music, Spotify, and Apple Music adapters.
-5. Connect the web form to the API and show ranked matches.
+1. Harden `packages/matching` with more normalization and scoring test cases.
+2. Add richer low-confidence and not-found states in the UI.
+3. Add copy/open/share actions for matched links.
+4. Replace mock searches with real YouTube Music, Spotify, and Apple Music adapters.
+5. Add Supabase, Drizzle, Redis, and auth after the paste-to-result flow proves useful.
