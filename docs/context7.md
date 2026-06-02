@@ -1,63 +1,63 @@
-# Context7 Setup
+# Налаштування Context7
 
-## Purpose
+## Призначення
 
-Context7 gives Codex access to up-to-date library and framework documentation through MCP.
+Context7 дає Codex доступ до актуальної документації бібліотек і framework-ів через MCP.
 
-For this project, that is especially useful when we work with:
+Для цього проєкту це особливо корисно, коли ми працюємо з:
 
 - Next.js
 - React
 - Spotify APIs
 - Apple Music APIs
 - YouTube-related tooling
-- auth, caching, and deployment libraries
+- auth, caching і deployment libraries
 
-## Project config
+## Конфігурація проєкту
 
-This repository includes a project-level Codex config at:
+У цьому репозиторії є project-level Codex config за шляхом:
 
 - `.codex/config.toml`
 
-Configured MCP server:
+Налаштований MCP server:
 
 - `context7`
 
-## Required environment variable
+## Обов'язкова environment variable
 
-Add this variable before launching Codex:
+Додай цю змінну перед запуском Codex:
 
 ```env
 CONTEXT7_API_KEY=your_key_here
 ```
 
-You can keep the variable in your local environment or load it from your usual shell profile.
+Ти можеш тримати цю змінну у своєму локальному environment або підвантажувати її зі звичного shell profile.
 
-## Config shape
+## Форма config
 
-The config uses a local `stdio` MCP process:
+Config використовує локальний `stdio` MCP process:
 
 ```sh
 npx -y @upstash/context7-mcp
 ```
 
-The API key is provided through the environment variable:
+API key передається через environment variable:
 
 - `CONTEXT7_API_KEY`
 
-## Usage guidance
+## Рекомендації з використання
 
-When asking for code, setup steps, library APIs, or integration examples, mention:
+Коли просиш код, setup steps, library APIs або integration examples, згадуй:
 
 - `use context7`
 
-Examples:
+Приклади:
 
 - `Set up a Next.js app router API route for track matching. use context7`
 - `Show the latest Spotify search API pattern in TypeScript. use context7`
 
-## Notes
+## Примітки
 
-- If Codex was already open before this config was added, restart the session or app so the MCP config is reloaded.
-- If the MCP server does not appear, first verify that `CONTEXT7_API_KEY` is set in the environment that launches Codex.
-- If you also configured Context7 globally, keep the transport consistent there too, preferably `stdio` on Windows.
+- Якщо Codex уже був відкритий до того, як цей config додали, перезапусти session або app, щоб MCP config перезавантажився.
+- Якщо MCP server не з'являється, спочатку перевір, що `CONTEXT7_API_KEY` заданий в environment, з якого запускається Codex.
+- Якщо ти також налаштовував Context7 глобально, тримай transport консистентним і там теж, бажано `stdio` на Windows.

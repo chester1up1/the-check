@@ -1,40 +1,58 @@
-# Product Notes
+# Нотатки по продукту
 
-## Vision
+## Візія
 
-Let friends share music without caring which streaming platform each person uses.
+Дозволити друзям ділитися музикою, не думаючи про те, якою streaming platform користується кожен із них.
 
-## Primary user story
+## Основна user story
 
-As a user, I want to paste a music link and instantly get equivalent links for other platforms, so I can share the right destination with friends.
+Як користувач, я хочу вставити music link і миттєво отримати еквівалентні посилання для інших платформ, щоб я міг надіслати одну пісню друзям без platform friction.
 
-## Core UX
+## Поточний UX baseline
 
-1. User pastes a track link.
-2. System detects the source platform.
-3. System fetches or derives track metadata.
-4. System finds candidate matches on other platforms.
-5. UI shows best links with provider badges and confidence.
+Продукт уже має виразну візуальну shell:
+
+1. Смілива landing surface з editorial hero copy і motion.
+2. Один input для вставленого track URL.
+3. Result panel, який перемикається з ambient animation на resolved track data.
+4. Direct platform destinations для Apple Music, Spotify і YouTube Music, коли вони доступні.
+5. Radial navigation shell, яка робить застосунок схожим на окремий світ, а не просто utility form.
 
 ## MVP features
 
-- input field for track URL
-- provider detection
-- cross-platform link results
-- copy link action
-- open provider action
+- вставити track URL
+- визначити source provider
+- резолвити canonical track metadata
+- повернути кросплатформні links
+- ранжувати matches за confidence
+- відкрити matched provider destination
+
+## Статус UX
+
+Уже присутнє:
+
+- виразна brand-like visual system
+- робоча paste-to-result interaction
+- result card з artwork, title, artists, album і platform actions
+- placeholder route shell для майбутніх about/profile/followers surfaces
+
+Ще бракує для повноти MVP:
+
+- copy/share actions
+- явний low-confidence state
+- явний not-found state
 - recent searches
 
 ## Later features
 
-- playlists and albums
-- shared rooms with friends
+- playlists і albums
+- shared rooms з друзями
 - group recommendations
 - saved favorites
-- auth and profiles
+- auth і profiles
 
-## Non-goals for MVP
+## Non-goals для MVP
 
-- full social feed
-- streaming playback inside the app
-- complex moderation tools
+- повноцінний social feed
+- streaming playback всередині застосунку
+- складні moderation tools

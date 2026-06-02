@@ -1,6 +1,6 @@
-# Integration Strategy
+# Стратегія інтеграцій
 
-## Target providers for first iteration
+## Цільові providers для першої ітерації
 
 - YouTube Music
 - Spotify
@@ -8,76 +8,76 @@
 
 ## Live Songlink/Odesli resolver
 
-The API uses Songlink/Odesli server-side for the first real paste-to-result slice.
+API використовує Songlink/Odesli на server-side для першого реального paste-to-result slice.
 
-- Input URL format: public track URLs from YouTube Music, Spotify, and Apple Music.
+- Формат input URL: публічні track URL від YouTube Music, Spotify і Apple Music.
 - Lookup method: `GET https://api.song.link/v1-alpha.1/links?url={encodedTrackUrl}&userCountry=US`.
-- Returned data: canonical title, artist, artwork when available, and direct links for platforms found by Odesli.
-- Rate limits: unauthenticated requests are suitable for discovery and local development; production usage should add an Odesli API key and cache responses.
-- Auth needs: no key is required for the current development slice.
-- Failure modes: upstream timeout, upstream rejection, malformed upstream response, missing artwork, or a valid track that is available on only some target platforms.
+- Returned data: canonical title, artist, artwork за наявності, а також direct links для платформ, які знайшов Odesli.
+- Rate limits: unauthenticated requests підходять для discovery і local development; для production варто додати Odesli API key і cache responses.
+- Auth needs: для поточного development slice key не потрібен.
+- Failure modes: upstream timeout, upstream rejection, malformed upstream response, missing artwork або валідний track, доступний лише на частині цільових платформ.
 
-The API must return only links confirmed by the resolver. The web UI renders explicit unavailable states for target platforms that Odesli does not return.
+API має повертати лише ті links, які підтверджені resolver-ом. Web UI відображає явні unavailable states для target platforms, які Odesli не повернув.
 
-The discovery slice uses the US storefront explicitly for deterministic results. A later iteration can select the storefront from the user's locale.
+Поточний discovery slice явно використовує US storefront для deterministic results. У наступній ітерації storefront можна буде вибирати з locale користувача.
 
-When Odesli omits a target platform, the server applies provider-specific fallbacks:
+Коли Odesli пропускає target platform, server застосовує provider-specific fallbacks:
 
-- Apple Music: query the public iTunes Search API and return a direct track URL when an exact normalized title and artist match is available; otherwise return an Apple Music search URL.
-- Spotify: return a Spotify search URL built from the canonical title and artist.
-- YouTube Music: return a YouTube Music search URL built from the canonical title and artist.
+- Apple Music: запитує публічний iTunes Search API і повертає direct track URL, коли доступний exact normalized match за title і artist; інакше повертає Apple Music search URL.
+- Spotify: повертає Spotify search URL, побудований із canonical title і artist.
+- YouTube Music: повертає YouTube Music search URL, побудований із canonical title і artist.
 
-Each returned link includes `linkType: direct | search` so the web UI does not present a search fallback as an exact resolved track.
+Кожне повернуте посилання включає `linkType: direct | search`, щоб web UI не показував search fallback як exact resolved track.
 
-## Current mock adapters
+## Поточні mock adapters
 
-`packages/providers` includes deterministic mock adapters for YouTube Music, Spotify, and Apple Music. They exist to build and test the match API before real credentials, rate limits, and provider-specific edge cases enter the system.
+`packages/providers` містить deterministic mock adapters для YouTube Music, Spotify і Apple Music. Вони потрібні, щоб будувати і тестувати match API до того, як у систему зайдуть реальні credentials, rate limits і provider-specific edge cases.
 
 ### Mock YouTube Music
 
-- Input URL format: `https://music.youtube.com/watch?v={id}`, plus basic `youtube.com` and `youtu.be` hostname detection.
-- Lookup method: deterministic `resolveFromUrl` metadata for "Midnight City" by M83.
-- Rate limits: none.
-- Auth needs: none.
-- Failure modes: unsupported or malformed URLs are rejected by provider detection before resolution.
+- Формат input URL: `https://music.youtube.com/watch?v={id}`, плюс базове визначення hostname для `youtube.com` і `youtu.be`.
+- Lookup method: deterministic `resolveFromUrl` metadata для "Midnight City" від M83.
+- Rate limits: відсутні.
+- Auth needs: відсутні.
+- Failure modes: unsupported або malformed URL відхиляються provider detection ще до resolution.
 
 ### Mock Spotify
 
-- Input URL format: `https://open.spotify.com/track/{id}`.
-- Lookup method: deterministic `resolveFromUrl`; `searchTrack` echoes normalized metadata into a Spotify-shaped candidate.
-- Rate limits: none.
-- Auth needs: none.
-- Failure modes: unsupported or malformed URLs are rejected by provider detection before resolution.
+- Формат input URL: `https://open.spotify.com/track/{id}`.
+- Lookup method: deterministic `resolveFromUrl`; `searchTrack` віддзеркалює normalized metadata у Spotify-shaped candidate.
+- Rate limits: відсутні.
+- Auth needs: відсутні.
+- Failure modes: unsupported або malformed URL відхиляються provider detection ще до resolution.
 
 ### Mock Apple Music
 
-- Input URL format: `https://music.apple.com/{storefront}/song/{slug}/{id}`.
-- Lookup method: deterministic `resolveFromUrl`; `searchTrack` echoes normalized metadata into an Apple Music-shaped candidate with slight duration variance.
-- Rate limits: none.
-- Auth needs: none.
-- Failure modes: unsupported or malformed URLs are rejected by provider detection before resolution.
+- Формат input URL: `https://music.apple.com/{storefront}/song/{slug}/{id}`.
+- Lookup method: deterministic `resolveFromUrl`; `searchTrack` віддзеркалює normalized metadata в Apple Music-shaped candidate з невеликою варіацією duration.
+- Rate limits: відсутні.
+- Auth needs: відсутні.
+- Failure modes: unsupported або malformed URL відхиляються provider detection ще до resolution.
 
-## Integration notes
+## Нотатки по інтеграціях
 
 ### YouTube Music
 
-- Input links are likely to be common in early use.
-- Metadata access may be indirect depending on available APIs.
-- We may need a hybrid approach:
-  URL parsing, page metadata extraction, or API-backed lookup.
+- Input links імовірно будуть частими на ранньому етапі.
+- Доступ до metadata може бути непрямим залежно від доступних APIs.
+- Може знадобитися hybrid approach:
+  URL parsing, page metadata extraction або API-backed lookup.
 
 ### Spotify
 
-- Search APIs are strong and suitable for candidate lookup.
-- ISRC can be very valuable when available.
+- Search APIs сильні й добре підходять для candidate lookup.
+- ISRC може бути дуже цінним сигналом, коли він доступний.
 
 ### Apple Music
 
-- Search quality is good, but auth and storefront handling should be planned early.
+- Якість search хороша, але auth і storefront handling варто продумати рано.
 
-## Canonical resolution preference
+## Перевага canonical resolution
 
-When possible, resolve these fields from the source link:
+Коли це можливо, з source link треба резолвити такі поля:
 
 - track title
 - primary artists
@@ -86,20 +86,20 @@ When possible, resolve these fields from the source link:
 - ISRC
 - release year
 
-## Candidate ranking rules
+## Правила ranking кандидатів
 
-- Exact ISRC should usually win immediately.
-- Near-exact title plus artist plus close duration is a strong fallback.
-- Live, remix, karaoke, sped-up, and cover variants should be penalized unless explicitly present in the source metadata.
+- Exact ISRC зазвичай має перемагати одразу.
+- Near-exact title плюс artist плюс близька duration це сильний fallback.
+- Live, remix, karaoke, sped-up і cover variants мають штрафуватися, якщо вони явно не присутні в source metadata.
 
-## Failure handling
+## Обробка failure cases
 
-- If source metadata is incomplete, still search using the strongest available fields.
-- If several candidates are close, return multiple results with confidence.
-- If no confident match exists, return a structured "not found" state instead of guessing.
+- Якщо source metadata неповна, все одно треба шукати за найсильнішими доступними полями.
+- Якщо кілька candidates близькі, треба повертати кілька результатів із confidence.
+- Якщо впевненого match немає, треба повертати структурований "not found" state замість вгадування.
 
-## Operational concerns
+## Операційні моменти
 
-- Rate limits will matter.
-- Caching should be added early.
-- Provider-specific errors should not break the entire response.
+- Rate limits будуть важливими.
+- Caching варто додати рано.
+- Provider-specific errors не повинні ламати всю response.

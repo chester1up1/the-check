@@ -1,10 +1,10 @@
 # The Check
 
-Music sharing app for friends with cross-platform link matching.
+Застосунок для обміну музикою між друзями з кросплатформними посиланнями на треки.
 
-## Product goal
+## Ціль продукту
 
-Users paste a song link from one provider and get equivalent links for the same track on other platforms. The first release is optimized for fast paste-to-result UX and reliable matching confidence.
+Вставити посилання на пісню з одного провайдера і отримати еквівалентні переходи на той самий трек на інших платформах настільки швидко, щоб це відчувалося миттєво в сценаріях шерингу через чат.
 
 ## Tech stack
 
@@ -18,7 +18,7 @@ Users paste a song link from one provider and get equivalent links for the same 
 - Cache: `Redis`
 - Testing: `Vitest` + `Playwright`
 
-## Repository layout
+## Структура репозиторію
 
 ```text
 .
@@ -35,53 +35,61 @@ Users paste a song link from one provider and get equivalent links for the same 
 \- turbo.json
 ```
 
-## Apps and packages
+## Apps і packages
 
-- `apps/web`: public web app for paste, results, and sharing flows
-- `apps/api`: NestJS API for provider resolution, matching, scoring, and health endpoints
-- `packages/shared`: shared schemas, DTOs, and environment helpers
-- `packages/matching`: normalization and confidence scoring
-- `packages/providers`: provider adapter contracts and provider-specific helpers
+- `apps/web`: публічний web-застосунок із form для вставки посилання, card з результатом і дослідницькою navigation shell
+- `apps/api`: `NestJS` API для валідації URL, резолву треку, orchestration ранжування та health checks
+- `packages/shared`: спільні schema, DTO, provider IDs і response contracts
+- `packages/matching`: нормалізація та confidence scoring
+- `packages/providers`: provider adapter contracts і поточна інтеграція universal-link resolver
 
-## Current status
+## Поточний стан
 
-The foundation scaffold is in place:
+Поточний vertical slice уже працює end-to-end:
 
-- `pnpm` workspace and Turborepo scripts
-- `apps/web` Next.js App Router app with a working mock paste-to-results form
-- `apps/web` brutalist landing page with a local ripple texture and music-themed Lottie animation
-- `apps/api` NestJS app with health and mock match endpoints
-- `packages/shared` Zod schemas and shared domain types
-- `packages/matching` initial normalization, scoring, ranking logic, and tests
-- `packages/providers` provider adapter contract, provider detection, and mock adapters
-- server-side Songlink/Odesli resolution for real Apple Music, Spotify, and YouTube Music links
+- `apps/web` має робочий paste-to-result flow, підключений до API
+- `apps/api` віддає `POST /api/match-track` і валідовує межі request/response через `Zod`
+- перший server-side resolver використовує Songlink/Odesli, щоб повертати реальні переходи на Apple Music, Spotify і YouTube Music
+- `packages/matching` ранжує отримані candidates через provider-agnostic normalization і scoring
+- `packages/providers` ізолює URL detection та resolver integration від UI-коду
 
-Direct provider API integrations, database wiring, Redis caching, and auth are still pending. The first live resolver uses Songlink/Odesli server-side so the paste flow can return real cross-platform links without exposing provider credentials in the browser.
+Візуальний baseline теж уже вийшов за межі простого scaffold:
 
-Daily handoff notes are tracked in `docs/session-log.md`.
+- темна editorial/brutalist landing composition
+- hot pink, peach, cream і deep taupe design tokens
+- ripple texture background і music-themed Lottie motion
+- fixed radial navigation wheel, спільне для всіх route-ів
+- мінімальні placeholder-поверхні для `About`, `Profile` і `Followers`, щоб shell уже відчувався як продукт, а не demo page
 
-## Getting started
+## Що вже реально є, а що ще pending
+
+Уже на місці:
+
+- live web-to-API flow
+- реальні кросплатформні посилання через server-side universal-link service
+- спільні schema і types
+- ранні matching і provider tests
+
+Ще pending:
+
+- direct provider adapters для Spotify, Apple Music і YouTube Music
+- copy/share actions в UI
+- low-confidence і not-found result states
+- Supabase, Drizzle, Redis, auth і persistent user data
+
+## Швидкий старт
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-This runs the web app and API through Turborepo.
+Це запускає web-застосунок на `http://localhost:3000` і API на `http://localhost:4000`.
 
-## MVP scope
+## Рекомендований порядок наступних кроків
 
-- paste a track URL
-- detect source provider
-- resolve canonical metadata
-- search other providers
-- rank candidates by confidence
-- show alternative links with confidence and quick actions
-
-## Suggested next build order
-
-1. Harden `packages/matching` with more normalization and scoring test cases.
-2. Add richer low-confidence and not-found states in the UI.
-3. Add copy/open/share actions for matched links.
-4. Replace mock searches with real YouTube Music, Spotify, and Apple Music adapters.
-5. Add Supabase, Drizzle, Redis, and auth after the paste-to-result flow proves useful.
+1. Додати багатші result states і sharing actions у поточний web flow.
+2. Посилити `packages/matching` додатковими кейсами для normalization і scoring.
+3. Покрити API кращими error cases для некоректного input і unsupported URL.
+4. Замінити або доповнити universal-link resolver прямими provider adapters.
+5. Додати persistence, caching і auth після того, як базовий paste-to-result loop стане достатньо стабільним.

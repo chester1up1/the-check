@@ -1,20 +1,20 @@
-# Architecture
+# Архітектура
 
-## Recommended stack
+## Рекомендований stack
 
-- Package manager: pnpm
-- Monorepo: Turborepo
-- Frontend: Next.js App Router + TypeScript
-- UI: shadcn/ui + Tailwind CSS
-- Backend: NestJS + TypeScript
+- Package manager: `pnpm`
+- Monorepo: `Turborepo`
+- Frontend: `Next.js` App Router + `TypeScript`
+- UI: `shadcn/ui` + `Tailwind CSS`
+- Backend: `NestJS` + `TypeScript`
 - API: REST initially
-- Database: Supabase Postgres
-- ORM: Drizzle ORM
-- Validation: Zod
-- Cache: Redis
-- Testing: Vitest + Playwright
+- Database: `Supabase Postgres`
+- ORM: `Drizzle ORM`
+- Validation: `Zod`
+- Cache: `Redis`
+- Testing: `Vitest` + `Playwright`
 
-## Current workspace layout
+## Поточна структура workspace
 
 - `apps/web`
 - `apps/api`
@@ -22,110 +22,49 @@
 - `packages/matching`
 - `packages/providers`
 
-The repository already contains the workspace scaffold, starter web and API apps, a mock paste-to-results UI, shared schemas, matching helpers, provider adapter types, mock adapters, a mock `POST /api/match-track` endpoint, and early matching/provider/API tests.
+Репозиторій уже не є просто scaffold. Поточна база вже включає:
 
-The web landing page uses a brutalist visual system with pink and taupe tokens, a project-local ripple texture, and a project-local music-themed Lottie JSON animation rendered with `lottie-react`.
+- робочу web form, підключену до backend
+- live `POST /api/match-track` flow
+- спільні request/response schema
+- provider-agnostic ranking logic
+- provider detection і server-side cross-platform link resolution
+- placeholder product routes всередині shared navigation shell
 
-The root web layout owns a fixed bottom-right radial navigation wheel shared by desktop and mobile routes. The wheel links to `Home`, `About`, `Profile`, and `Followers`; secondary routes are intentionally minimal placeholders during discovery.
+## Поточна product shell
 
-The first live paste-to-result slice resolves cross-platform links server-side through Songlink/Odesli. This keeps the web client provider-agnostic and avoids shipping Spotify, Apple Music, or YouTube credentials to the browser. Provider adapters remain the long-term boundary for direct integrations and are still used by unit-level matching tests.
+Активний візуальний напрям зараз такий: dark editorial/brutalist interface:
 
-## Package boundaries
+- `apps/web/app/page.tsx` це split-screen landing surface з hero copy ліворуч і result visualization праворуч
+- `apps/web/app/globals.css` визначає поточні tokens: hot pink, peach, cream, ink, taupe і muted green-gray borders
+- локальні ripple texture і Lottie animation додають рух і атмосферу без залежності від зовнішніх UI assets
+- `apps/web/components/navigation-wheel.tsx` відповідає за fixed bottom-right radial navigation control, спільний для всього застосунку
+- `apps/web/components/placeholder-page.tsx` дає secondary routes ту саму візуальну мову, поки discovery content ще мінімальний
 
-- `apps/web` owns the paste-to-result UI, share UX, and browser-facing states.
-- `apps/api` owns HTTP endpoints, request validation, orchestration, caching, persistence, and auth enforcement.
-- `packages/shared` owns provider IDs, DTOs, Zod schemas, and cross-app domain types.
-- `packages/matching` owns provider-agnostic metadata normalization, candidate scoring, and ranking.
-- `packages/providers` owns provider adapter contracts and provider-specific URL parsing, source resolution, and search helpers.
+Ця shell важлива архітектурно, бо вона задає app-level layout і interaction model ще до появи account, sharing або group features.
 
-Provider-specific logic must not leak into `packages/matching`; it should enter matching only as canonical or normalized metadata.
+## Межі package-ів
 
-## Core modules
+- `apps/web` відповідає за browser-facing experience: input, loading, result display, route shell і майбутній sharing UX
+- `apps/api` відповідає за HTTP endpoints, input validation, orchestration, error mapping і майбутню інтеграцію cache/persistence/auth
+- `packages/shared` відповідає за provider IDs, DTO, Zod schemas і cross-app domain contracts
+- `packages/matching` відповідає за provider-agnostic normalization, scoring і ranking
+- `packages/providers` відповідає за provider URL detection, adapter contracts і resolver/provider integration details
 
-### 1. Provider detection
+Provider-specific logic не повинна протікати в `packages/matching`. Matching має споживати canonical metadata, а не provider quirks.
 
-Receives a pasted URL and determines which music service it belongs to.
+## Поточний match flow
 
-### 2. Source resolver
+1. Web-застосунок відправляє вставлений URL у `POST /api/match-track`.
+2. `apps/api` валідовує body через `matchRequestSchema`.
+3. `packages/providers` визначає source provider за URL.
+4. Поточний server-side resolver викликає Songlink/Odesli для отримання cross-platform metadata і доступних links.
+5. Відсутнє покриття Apple Music доповнюється через iTunes Search fallback.
+6. Search fallbacks генеруються, коли direct provider link недоступний.
+7. `packages/matching` нормалізує metadata і ранжує отримані candidates.
+8. API повертає source track, ranked matches і confidence threshold назад у web-застосунок.
 
-Turns the source URL into normalized track metadata.
-
-Expected output shape:
-
-- provider
-- providerTrackId
-- title
-- artists[]
-- album
-- durationMs
-- isrc
-- releaseYear
-- artworkUrl
-
-### 3. Metadata normalizer
-
-Cleans titles and artist names for matching.
-
-Examples:
-
-- remove "(Official Audio)"
-- normalize "feat.", "ft.", and "featuring"
-- collapse extra whitespace
-- standardize punctuation where useful
-
-### 4. Provider search adapters
-
-Each adapter searches one external platform using normalized metadata.
-
-Suggested adapter interface:
-
-```ts
-type SearchCandidate = {
-  provider: string;
-  trackId: string;
-  url: string;
-  title: string;
-  artists: string[];
-  album?: string;
-  durationMs?: number;
-  isrc?: string;
-};
-
-interface ProviderAdapter {
-  provider: string;
-  canHandleUrl(url: string): boolean;
-  resolveFromUrl(url: string): Promise<ResolvedTrack>;
-  searchTrack(input: NormalizedTrack): Promise<SearchCandidate[]>;
-}
-```
-
-### 5. Match scorer
-
-Ranks candidates by weighted signals.
-
-Suggested signal weights:
-
-- ISRC exact match: very high
-- title similarity: high
-- primary artist similarity: high
-- duration proximity: medium
-- album similarity: low to medium
-
-### 6. Match orchestration
-
-The API should coordinate the full flow without embedding provider details:
-
-1. Validate the request with shared Zod schemas.
-2. Resolve canonical metadata and available platform links through the registered server-side resolver.
-3. Normalize the source metadata.
-4. Rank returned links with `packages/matching`.
-5. Return explainable confidence scores and safe fallback states.
-
-For the current live slice, Songlink/Odesli is the registered resolver. Direct provider adapters can replace or supplement it later without changing the browser contract.
-
-### 7. Match API
-
-Single API surface for the frontend:
+## Поточний endpoint contract
 
 `POST /api/match-track`
 
@@ -147,33 +86,36 @@ Response:
 }
 ```
 
-## Design principles
+## Resolver strategy прямо зараз
 
-- Keep provider integrations isolated.
-- Prefer deterministic transforms before fuzzy scoring.
-- Cache source resolution and provider search responses.
-- Make scoring explainable for debugging.
-- Prefer confidence scoring over exact-match assumptions.
-- Return structured low-confidence and not-found states instead of guessing.
+Перша production-facing integration зараз побудована на universal-link resolver, а не на прямих provider APIs.
 
-## Auth timing
+Чому це корисно на цьому етапі:
 
-Auth is intentionally not part of the first proof. The first product risk is reliable paste-to-result matching, so authentication should be added after the basic matching flow works end-to-end.
+- це рано дає продукту реальний end-to-end value loop
+- це не пускає credentials у browser
+- це дозволяє browser лишатися provider-agnostic
+- це відкладає provider-specific auth і роботу з rate limits, поки core UX ще валідовується
 
-Plan to introduce Supabase Auth when the product needs user-owned data:
+Чому це не фінальна форма:
 
-- saved searches
-- recent history across devices
-- friend groups
-- private share sessions
-- user profiles or collections
+- confidence і якість metadata настільки хороші, наскільки хороші upstream resolver data
+- provider-specific coverage і failure handling поки частково непрозорі
+- у довгостроковій перспективі matching усе ще потребує first-party adapters за межами `packages/providers`
 
-At that point, `apps/web` should handle sign-in UI and session state, while `apps/api` verifies Supabase JWTs before accessing user-specific records.
+## Принципи дизайну системи
 
-## Near-term implementation plan
+- Тримати provider integrations ізольованими.
+- Віддавати перевагу deterministic transforms перед fuzzy scoring.
+- Робити scoring explainable для debugging.
+- Віддавати перевагу confidence scoring замість binary exact-match припущень.
+- Повертати структуровані fallback states замість вгадування.
+- Розвивати продукт thin vertical slices, а не широкими незавершеними системами.
 
-1. Expand matching tests around title noise, featuring syntax, duration tolerance, ISRC, remixes, covers, and live versions.
-2. Add richer low-confidence, not-found, copy, open, and share states in the UI.
-3. Add API-level tests around unsupported providers and malformed request bodies.
-4. Add real provider adapters and cache/database layers once the vertical slice is stable.
-5. Add auth only when saved searches, friend groups, or private shares need user ownership.
+## Найближчий план реалізації
+
+1. Додати багатші result states: low confidence, not found, copy, open і share actions.
+2. Розширити matching tests для noise tokens, featuring syntax, remixes, covers, live versions і duration tolerance.
+3. Покращити API tests для unsupported providers, resolver failures і malformed request bodies.
+4. Додати direct provider adapters без зміни browser contract.
+5. Підключити Supabase, Drizzle, Redis і auth лише після того, як paste-to-result loop покаже стабільність.

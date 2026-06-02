@@ -1,85 +1,90 @@
 # AGENTS
 
-## Project context
+## Контекст проєкту
 
-This project is a music sharing website for friends.
+Цей проєкт - це сайт для обміну музикою між друзями.
 
-Main differentiator:
-Given a song link from one platform, the app should find equivalent links on other music platforms.
+Головна відмінність:
+за посиланням на пісню з однієї платформи застосунок має знаходити еквівалентні посилання на інших музичних платформах.
 
-Example:
+Приклад:
 
-- input: YouTube Music track link
-- output: Spotify, Apple Music, and other provider links for the same track
+- input: посилання на трек з YouTube Music
+- output: посилання на той самий трек у Spotify, Apple Music та інших providers
 
-## Current phase
+## Поточна фаза
 
-We are in discovery and foundation setup.
-There is no application code yet.
+Ми все ще в фазі discovery та foundation buildout, але базовий application code уже існує.
 
-## Product priorities
+У репозиторії вже є перший working vertical slice:
 
-1. Reliable cross-platform song matching.
-2. Fast paste-to-result experience.
-3. Clean sharing UX for friend groups.
+- web paste-to-result flow
+- API для match endpoint
+- shared packages для matching і providers
+
+## Пріоритети продукту
+
+1. Надійний cross-platform matching пісень.
+2. Швидкий paste-to-result experience.
+3. Чистий sharing UX для friend groups.
 4. Extensible provider architecture.
 
-## Technical assumptions
+## Технічні припущення
 
-- Prefer TypeScript across frontend and backend unless the user requests otherwise.
-- Use a pnpm monorepo with Turborepo from the start.
-- Build the frontend with Next.js App Router.
-- Use shadcn/ui and Tailwind CSS for the web UI layer.
-- Build the backend API and matching services with NestJS.
-- Use Supabase Postgres as the primary database.
-- Use Drizzle ORM for database access and schema management.
-- Use Zod for shared runtime validation at application boundaries.
-- Use Redis for cache-first matching performance and short-lived lookup data.
-- Use Vitest for unit tests and Playwright for end-to-end flows.
-- Design the matching engine as a provider-agnostic service.
-- Do not hardcode logic for a single platform into shared matching code.
-- Keep provider integrations isolated behind adapters.
-- Prefer confidence scoring over binary exact-match assumptions.
+- Віддавати перевагу TypeScript у frontend і backend, якщо користувач не попросить інакше.
+- Використовувати `pnpm` monorepo з `Turborepo` від самого початку.
+- Будувати frontend на `Next.js` App Router.
+- Використовувати `shadcn/ui` і `Tailwind CSS` для web UI layer.
+- Будувати backend API і matching services на `NestJS`.
+- Використовувати `Supabase Postgres` як primary database.
+- Використовувати `Drizzle ORM` для доступу до бази та керування schema.
+- Використовувати `Zod` для shared runtime validation на межах застосунку.
+- Використовувати `Redis` для cache-first performance у matching і short-lived lookup data.
+- Використовувати `Vitest` для unit tests і `Playwright` для end-to-end flows.
+- Проєктувати matching engine як provider-agnostic service.
+- Не хардкодити логіку для однієї платформи у shared matching code.
+- Тримати provider integrations ізольованими за adapters.
+- Віддавати перевагу confidence scoring над binary exact-match припущеннями.
 
-## Preferred workspace shape
+## Бажана структура workspace
 
-- `apps/web`: Next.js frontend
-- `apps/api`: NestJS backend
-- `packages/shared`: shared types, DTOs, schemas, and utilities
-- `packages/matching`: normalization, scoring, and provider-agnostic matching logic
-- `packages/providers`: provider adapters and provider-specific integration helpers
+- `apps/web`: `Next.js` frontend
+- `apps/api`: `NestJS` backend
+- `packages/shared`: shared types, DTO, schemas і utilities
+- `packages/matching`: normalization, scoring і provider-agnostic matching logic
+- `packages/providers`: provider adapters і provider-specific integration helpers
 
-## Matching strategy
+## Стратегія matching
 
-Track matching should generally use this order:
+Matching треків загалом має йти в такому порядку:
 
-1. Parse the input URL and identify the source provider.
-2. Resolve canonical metadata from the source:
-   title, artists, album, duration, ISRC if available, release year.
-3. Normalize metadata:
+1. Розпарсити input URL і визначити source provider.
+2. Отримати canonical metadata із source:
+   title, artists, album, duration, ISRC за наявності, release year.
+3. Нормалізувати metadata:
    lowercase, trim, remove noise tokens, normalize featuring syntax.
-4. Search other providers using the normalized metadata.
-5. Rank candidates using weighted signals:
+4. Шукати на інших providers, використовуючи normalized metadata.
+5. Ранжувати candidates за weighted signals:
    ISRC, title similarity, artist similarity, duration distance, album similarity.
-6. Return best matches plus confidence and raw candidates when useful.
+6. Повертати best matches разом із confidence і raw candidates, коли це корисно.
 
-## Coding expectations
+## Очікування до коду
 
-- Keep architecture simple at the start.
-- Build thin vertical slices before expanding the feature set.
-- Add tests around normalization and scoring early.
-- Avoid coupling UI logic to provider-specific fields.
-- Keep provider credentials, tokens, and rate-limit handling out of shared matching code.
-- Prefer moving reusable domain logic into shared packages instead of duplicating it across apps.
+- Тримати архітектуру простою на старті.
+- Будувати thin vertical slices перед розширенням feature set.
+- Рано додавати tests навколо normalization і scoring.
+- Уникати зв'язування UI logic із provider-specific fields.
+- Не пускати provider credentials, tokens і rate-limit handling у shared matching code.
+- Віддавати перевагу винесенню reusable domain logic у shared packages замість дублювання між apps.
 
-## Documentation workflow
+## Workflow документації
 
-- Prefer Context7 for current library or framework documentation when implementation depends on package APIs or setup details.
-- In prompts related to library usage, setup, configuration, or SDK integration, explicitly use the phrase `use context7`.
+- Віддавати перевагу Context7 для актуальної документації бібліотек і framework-ів, коли реалізація залежить від package APIs або setup details.
+- У prompts, пов'язаних із library usage, setup, configuration або SDK integration, явно використовувати фразу `use context7`.
 
-## When editing this repo
+## Коли редагуєш цей repo
 
-- Keep docs in sync with any architectural change.
-- If a provider integration is added, document:
-  input URL format, lookup method, rate limits, auth needs, and failure modes.
-- If implementation starts, update README.md and docs/architecture.md first.
+- Тримай docs синхронізованими з будь-якою архітектурною зміною.
+- Якщо додається provider integration, задокументуй:
+  input URL format, lookup method, rate limits, auth needs і failure modes.
+- Якщо стартує новий етап implementation або змінюється архітектурний baseline, спочатку онови `README.md` і `docs/architecture.md`.
