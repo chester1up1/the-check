@@ -1,4 +1,4 @@
-import { NavigationWheel } from "@/components/navigation-wheel";
+import { NavigationWheel } from "@/widgets/navigation-wheel/ui/navigation-wheel";
 import type { Metadata } from "next";
 import "./globals.css";
 

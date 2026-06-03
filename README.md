@@ -43,6 +43,31 @@
 - `packages/matching`: нормалізація та confidence scoring
 - `packages/providers`: provider adapter contracts і поточна інтеграція universal-link resolver
 
+## Modular decomposition
+
+Поточний vertical slice тепер розкладено на менші логічні модулі, щоб краще дотримуватися SOLID і спростити масштабування:
+
+- `packages/shared/src`: окремі модулі для provider IDs, track contracts, match contracts і runtime schemas
+- `packages/matching/src`: окремі модулі для constants, normalization, scoring, ranking і matching types
+- `packages/providers/src`: contracts, errors, URL utils, provider adapters, resolver services і search fallback builders
+- `apps/api/src/match`: request parsing, candidate mapping, response factory, error mapping і тонкий orchestration service
+- `apps/web`: Feature-Sliced Design структура з `app`, `pages`, `widgets`, `features`, `entities` і `shared` шарами
+
+Це дає:
+
+- менші та передбачувані entry points
+- простіше тестування без підняття зайвих залежностей
+- чисті extension points під нові provider adapters, result states і UI flows
+
+У web-шарі зараз використовується FSD baseline:
+
+- `app`: тільки routing, layout і global styles
+- `pages`: route-level composition
+- `widgets`: великі compositional UI-блоки сторінок
+- `features`: user actions і сценарії, наприклад track match flow
+- `entities`: domain-facing UI для track/result presentation
+- `shared`: ui-kit, config, assets і low-level utilities
+
 ## Поточний стан
 
 Поточний vertical slice уже працює end-to-end:

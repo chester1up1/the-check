@@ -1,11 +1,5 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { ProfilePage } from "@/pages/profile/ui/profile-page";
 
-export default function ProfilePage() {
-  return (
-    <PlaceholderPage
-      description="Майбутній простір користувача: улюблені треки, історія пошуку та персональні музичні посилання."
-      eyebrow="The Check / 03"
-      title="Profile"
-    />
-  );
+export default function Page() {
+  return <ProfilePage />;
 }

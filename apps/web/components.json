@@ -11,8 +11,8 @@
     "prefix": ""
   },
   "aliases": {
-    "components": "@/components",
-    "lib": "@/lib",
-    "ui": "@/components/ui"
+    "components": "@/shared/ui",
+    "lib": "@/shared/lib",
+    "ui": "@/shared/ui"
   }
 }

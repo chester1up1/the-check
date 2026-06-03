@@ -1,0 +1,3 @@
+export const EXACT_ISRC_CONFIDENCE = 0.99;
+export const MAX_CONFIDENCE_WITHOUT_ISRC = 0.98;
+export const DURATION_TOLERANCE_MS = 2000;
