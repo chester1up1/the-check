@@ -111,3 +111,9 @@ npm run dev:window
 3. Покрити API кращими error cases для некоректного input і unsupported URL.
 4. Замінити або доповнити universal-link resolver прямими provider adapters.
 5. Додати persistence, caching і auth після того, як базовий paste-to-result loop стане достатньо стабільним.
+## Visual System Notes
+
+- `apps/web` now uses a neo-digital product shell with glass panels, signal-style gradients, metric blocks, and confidence-led result surfaces.
+- Decorative realtime motion is handled with `Three.js` in client components only, so the business flow and API contract stay unchanged.
+- Mobile layouts keep the same visual language but reduce 3D density and motion intensity to protect performance.
+- The current root commands remain the same: `npm run dev`, `.\dev.cmd`, and `npm run dev:window`.

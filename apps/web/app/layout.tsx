@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Музика порятунок душі | The Check",
-  description: "Знайди улюблений трек на кожній музичній платформі."
+  title: "The Check | Link once. Play anywhere.",
+  description: "Find the same track across Spotify, Apple Music, YouTube Music, and more."
 };
 
 type RootLayoutProps = {
@@ -15,8 +15,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="uk">
       <body suppressHydrationWarning>
-        {children}
         <NavigationWheel />
+        {children}
       </body>
     </html>
   );

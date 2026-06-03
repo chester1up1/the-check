@@ -119,3 +119,9 @@ Response:
 3. Покращити API tests для unsupported providers, resolver failures і malformed request bodies.
 4. Додати direct provider adapters без зміни browser contract.
 5. Підключити Supabase, Drizzle, Redis і auth лише після того, як paste-to-result loop покаже стабільність.
+## Visual Shell Addendum
+
+- `apps/web/app/globals.css` now defines the shared visual tokens for the premium neo-digital shell: dark signal background layers, glass surfaces, dock navigation, metric tiles, and motion helpers.
+- `apps/web/components/three-hero-scene.tsx` is the dedicated decorative 3D layer. It uses plain `Three.js` with responsive resize handling, pointer-based parallax, and cleanup on unmount.
+- `apps/web/app/page.tsx` still owns the existing paste-to-result experience and keeps the same `POST /api/match-track` dependency. The redesign changes presentation, not business logic.
+- Secondary routes reuse `apps/web/components/placeholder-page.tsx`, so future account and social features inherit one consistent UI system without forking layout logic.

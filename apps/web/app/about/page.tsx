@@ -3,8 +3,8 @@ import { PlaceholderPage } from "@/components/placeholder-page";
 export default function AboutPage() {
   return (
     <PlaceholderPage
-      description="Тут згодом буде коротка історія про сервіс, його задум і любов до музики без платформних кордонів."
-      eyebrow="The Check / 02"
+      description="A story layer for the product, the matching philosophy, and the idea of music without platform borders."
+      eyebrow="The Check / Story"
       title="About"
     />
   );

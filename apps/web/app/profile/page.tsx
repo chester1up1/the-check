@@ -3,8 +3,8 @@ import { PlaceholderPage } from "@/components/placeholder-page";
 export default function ProfilePage() {
   return (
     <PlaceholderPage
-      description="Майбутній простір користувача: улюблені треки, історія пошуку та персональні музичні посилання."
-      eyebrow="The Check / 03"
+      description="A future member space for saved routes, favorite tracks, and personal cross-platform listening identity."
+      eyebrow="The Check / Identity"
       title="Profile"
     />
   );

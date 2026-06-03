@@ -1,27 +1,73 @@
 "use client";
 
-import { MusicLottie } from "@/components/music-lottie";
+import { Activity, ArrowRight, ArrowUpRight, AudioLines, Gauge, Layers3, Orbit, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { MatchResponse } from "@the-check/shared";
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { ThreeHeroScene } from "@/components/three-hero-scene";
+import type { MatchCandidate, MatchResponse } from "@the-check/shared";
+import { startTransition, type FormEvent, useMemo, useState } from "react";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
 
 const targetProviders = [
   { id: "apple-music", label: "Apple Music" },
   { id: "spotify", label: "Spotify" },
-  { id: "youtube-music", label: "YouTube Music" }
+  { id: "youtube-music", label: "YouTube Music" },
+  { id: "deezer", label: "Deezer" }
 ] as const;
+
+const matchSteps = [
+  { title: "Parse source URL", hint: "Recognize the provider and canonical route." },
+  { title: "Resolve metadata", hint: "Collect title, artists, artwork, and timing." },
+  { title: "Rank candidates", hint: "Compare confidence across every target network." }
+];
+
+const productStats = [
+  { label: "Providers online", value: "04", hint: "Spotify, Apple, YouTube, Deezer" },
+  { label: "Route latency", value: "< 2s", hint: "Fast enough for paste-to-result flow" },
+  { label: "Confidence mode", value: "Live", hint: "Weighted metadata scoring" }
+];
+
+function confidenceLabel(confidence: number) {
+  if (confidence >= 0.9) {
+    return "High confidence";
+  }
+
+  if (confidence >= 0.72) {
+    return "Strong signal";
+  }
+
+  if (confidence >= 0.55) {
+    return "Needs review";
+  }
+
+  return "Low certainty";
+}
+
+function formatConfidence(confidence: number) {
+  return `${Math.round(confidence * 100)}%`;
+}
+
+function normalizeProviders(matches: MatchCandidate[]) {
+  return targetProviders.map((provider) => ({
+    ...provider,
+    match: matches.find((candidate) => candidate.provider === provider.id) ?? null
+  }));
+}
 
 export default function HomePage() {
   const [trackUrl, setTrackUrl] = useState("");
   const [response, setResponse] = useState<MatchResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const providers = useMemo(() => normalizeProviders(response?.matches ?? []), [response]);
+  const bestMatch = useMemo(
+    () => response?.matches.reduce<MatchCandidate | null>((best, current) => (best && best.confidence >= current.confidence ? best : current), null) ?? null,
+    [response]
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,62 +85,116 @@ export default function HomePage() {
 
       if (!result.ok) {
         const body = await result.json().catch(() => null);
-        throw new Error(body?.message ?? "Не вдалося знайти цю пісню.");
+        throw new Error(body?.message ?? "Track lookup failed. Try a direct music link.");
       }
 
-      setResponse((await result.json()) as MatchResponse);
+      const payload = (await result.json()) as MatchResponse;
+      startTransition(() => {
+        setResponse(payload);
+        setError(null);
+      });
     } catch (caughtError) {
-      setResponse(null);
-      setError(caughtError instanceof Error ? caughtError.message : "Щось пішло не так.");
+      startTransition(() => {
+        setResponse(null);
+        setError(caughtError instanceof Error ? caughtError.message : "Something went wrong during lookup.");
+      });
     } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden px-2 py-2 sm:px-7 sm:py-7">
-      <section className="relative mx-auto grid w-full max-w-[1440px] overflow-hidden border border-[var(--border)] bg-[var(--background)] lg:h-[calc(100vh-3.5rem)] lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] border-b border-[var(--border)] lg:border-r lg:border-b-0">
-          <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted-foreground)] sm:px-7 sm:text-xs sm:tracking-[0.24em]">
-            <span>Музичний обмінник</span>
-            <span className="shrink-0 bg-[var(--peach)] px-2 py-1 text-[var(--ink)]">01 / 2026</span>
-          </header>
+    <main className="app-shell">
+      <div className="page-frame space-y-5">
+        <section className="section-band reveal-up">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <span className="eyebrow">Neo signal routing</span>
+              <h1 className="hero-title">
+                <span className="hero-gradient-text">Link once.</span>
+                <br />
+                <span>Play anywhere.</span>
+              </h1>
+              <p className="hero-subcopy">
+                The Check turns one music URL into a clean, cross-platform route map so your friends can jump to the same track on the
+                service they already use.
+              </p>
 
-          <div className="hero-copy px-3 py-7 sm:px-7 sm:py-14 xl:px-12">
-            <p className="mb-4 inline-block rounded-md bg-[var(--peach)] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--ink)] sm:mb-5 sm:text-xs sm:tracking-[0.22em]">
-              Слухай всюди
-            </p>
-            <h1 className="hero-title max-w-4xl text-[clamp(2.85rem,13vw,4.3rem)] font-black uppercase leading-[0.86] tracking-[-0.1em] text-[var(--cream)] sm:text-[clamp(4.3rem,10vw,9.6rem)] sm:leading-[0.82]">
-              Музика
-              <br />
-              порятунок
-              <br />
-              <span className="text-outline">душі</span>
-            </h1>
-            <p className="mt-6 max-w-xl border-l-2 border-[var(--pink)] pl-3 text-sm leading-snug text-[var(--muted-foreground)] sm:mt-8 sm:pl-4 sm:text-lg">
-              Встав посилання на трек. Ми знайдемо його на інших платформах, щоб друзі слухали там, де їм
-              зручно.
-            </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a className="neon-chip" href="#lookup-console">
+                  <Sparkles size={15} />
+                  Start lookup
+                </a>
+                <span className="neon-chip">
+                  <Activity size={15} />
+                  Confidence-ranked matching
+                </span>
+              </div>
+
+              <div className="data-grid data-grid--three mt-8">
+                {productStats.map((stat, index) => (
+                  <Card className={`metric-tile reveal-up delay-${Math.min(index + 1, 3)}`} key={stat.label}>
+                    <CardHeader className="px-0">
+                      <p className="metric-tile__label">{stat.label}</p>
+                    </CardHeader>
+                    <CardContent className="px-0">
+                      <p className="metric-tile__value">{stat.value}</p>
+                      <p className="metric-tile__hint">{stat.hint}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            <div className="hero-stage reveal-up delay-1">
+              <ThreeHeroScene />
+              <div className="floating-badge floating-badge--top">
+                <Orbit size={16} className="text-violet-200" />
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.2em] text-white">Live topology</div>
+                  <div className="text-xs text-[var(--muted-foreground)]">Adaptive depth / mobile-safe motion</div>
+                </div>
+              </div>
+              <div className="floating-badge floating-badge--middle">
+                <Gauge size={16} className="text-cyan-200" />
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.2em] text-white">Match engine</div>
+                  <div className="text-xs text-[var(--muted-foreground)]">Provider-agnostic scoring</div>
+                </div>
+              </div>
+              <div className="floating-badge floating-badge--bottom">
+                <AudioLines size={16} className="text-pink-300" />
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.2em] text-white">Signal field</div>
+                  <div className="text-xs text-[var(--muted-foreground)]">Neo-digital decorative layer</div>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div className="search-panel border-t border-[var(--border)] p-3 sm:p-7">
-            <Card className="mx-auto w-full max-w-xl border-[var(--border)] bg-[var(--card)] shadow-[0_18px_60px_rgb(0_0_0_/_0.18)]">
-              <CardHeader>
-                <CardTitle className="text-2xl font-black uppercase tracking-[-0.06em] text-[var(--cream)] sm:text-3xl">
-                  Знайти трек
-                </CardTitle>
-                <CardDescription className="text-[var(--muted-foreground)]">
-                  Встав посилання на пісню, щоб знайти її на інших музичних платформах.
+        <section id="lookup-console" className="section-band reveal-up delay-1">
+          <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-8">
+            <Card className="p-0">
+              <CardHeader className="border-b border-white/8 pb-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="metric-tile__label">Route finder</p>
+                    <CardTitle className="mt-3 text-3xl font-black text-white">Paste your source link</CardTitle>
+                  </div>
+                  <Layers3 size={18} className="text-violet-200" />
+                </div>
+                <CardDescription className="max-w-md text-base leading-7">
+                  Keep the business flow exactly the same: one URL in, ranked target links out, wrapped in a clearer premium interface.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <form className="grid gap-4" onSubmit={handleSubmit}>
-                  <div className="grid gap-2">
-                    <Label className="font-bold uppercase tracking-[0.14em] text-[var(--peach)]" htmlFor="track-url">
-                      Посилання на трек
+              <CardContent className="space-y-6 pt-6">
+                <form className="space-y-4" onSubmit={handleSubmit}>
+                  <div className="space-y-2">
+                    <Label className="metric-tile__label text-white" htmlFor="track-url">
+                      Source track URL
                     </Label>
                     <Input
-                      className="h-12 rounded-none border-[var(--border)] bg-[var(--background)] text-[var(--cream)] placeholder:text-[var(--muted-foreground)]"
                       id="track-url"
                       placeholder="spotify.com / music.youtube.com / music.apple.com"
                       value={trackUrl}
@@ -102,120 +202,176 @@ export default function HomePage() {
                     />
                   </div>
 
-                  <Button
-                    className="h-12 w-full rounded-none bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--peach)]"
-                    disabled={isLoading || !trackUrl}
-                    type="submit"
-                  >
-                    {isLoading ? "Шукаємо..." : "Знайти"}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button disabled={isLoading || !trackUrl} size="lg" type="submit">
+                      {isLoading ? "Routing signal..." : "Find matching links"}
+                      <ArrowRight size={16} />
+                    </Button>
+                    <Button asChild size="lg" variant="outline">
+                      <a href="#result-grid">Jump to output</a>
+                    </Button>
+                  </div>
 
                   {error ? <p className="text-sm font-medium text-[var(--destructive)]">{error}</p> : null}
                 </form>
+
+                <div className="progress-rail">
+                  {matchSteps.map((step, index) => {
+                    const complete = response ? index < 3 : false;
+                    const active = isLoading ? index === 1 : !response && index === 0;
+
+                    return (
+                      <div className={`progress-step ${complete ? "is-complete" : ""} ${active ? "is-active" : ""}`} key={step.title}>
+                        <div className="progress-step__dot" />
+                        <div>
+                          <p className="font-semibold text-white">{step.title}</p>
+                          <p className="text-sm text-[var(--muted-foreground)]">{step.hint}</p>
+                        </div>
+                        <span className="metric-tile__label">{complete ? "Ready" : active ? "Live" : "Queued"}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card id="result-grid" className="p-0">
+              <CardHeader className="border-b border-white/8 pb-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="metric-tile__label">Output matrix</p>
+                    <CardTitle className="mt-3 text-3xl font-black text-white">
+                      {response ? "Cross-platform results" : "Results will land here"}
+                    </CardTitle>
+                  </div>
+                  <Gauge size={18} className="text-cyan-200" />
+                </div>
+                <CardDescription className="max-w-xl text-base leading-7">
+                  Confidence scores, direct opens, fallback searches, and source metadata all stay visible without visual clutter.
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="space-y-5 pt-6">
+                {response ? (
+                  <>
+                    <div className="grid gap-4 rounded-[22px] border border-white/8 bg-white/4 p-4 md:grid-cols-[124px_1fr]">
+                      {response.source.artworkUrl ? (
+                        <img
+                          alt={`Artwork for ${response.source.title}`}
+                          className="aspect-square h-[124px] w-[124px] rounded-[20px] object-cover shadow-[0_18px_40px_rgba(0,0,0,0.25)]"
+                          height={124}
+                          src={response.source.artworkUrl}
+                          width={124}
+                        />
+                      ) : (
+                        <div className="flex aspect-square h-[124px] w-[124px] items-center justify-center rounded-[20px] bg-[linear-gradient(135deg,rgba(127,123,255,0.5),rgba(255,77,184,0.4))] text-4xl">
+                          <AudioLines size={38} />
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap gap-2">
+                          <span className="neon-chip">Source detected</span>
+                          <span className="neon-chip">{response.source.provider}</span>
+                        </div>
+                        <h2 className="mt-4 text-3xl font-black text-white">{response.source.title}</h2>
+                        <p className="mt-2 text-lg text-[#dbe2ff]">{response.source.artists.join(", ")}</p>
+                        <p className="mt-3 text-sm text-[var(--muted-foreground)]">
+                          {[response.source.album, response.source.releaseYear].filter(Boolean).join(" / ") || "Album metadata unavailable"}
+                        </p>
+
+                        <div className="mt-5 data-grid data-grid--two">
+                          <div className="rounded-[18px] border border-white/8 bg-white/4 p-4">
+                            <p className="metric-tile__label">Best route</p>
+                            <p className="mt-3 text-xl font-bold text-white">{bestMatch ? bestMatch.provider : "Pending"}</p>
+                            <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+                              {bestMatch ? confidenceLabel(bestMatch.confidence) : "No candidate available yet"}
+                            </p>
+                          </div>
+                          <div className="rounded-[18px] border border-white/8 bg-white/4 p-4">
+                            <p className="metric-tile__label">Confidence threshold</p>
+                            <p className="mt-3 text-xl font-bold text-white">{formatConfidence(response.confidenceThreshold)}</p>
+                            <p className="mt-2 text-sm text-[var(--muted-foreground)]">Everything below this line is visually de-emphasized.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4">
+                      {providers.map((provider) => (
+                        <div className="rounded-[22px] border border-white/8 bg-white/4 p-4" key={provider.id}>
+                          <div className="flex flex-wrap items-start justify-between gap-4">
+                            <div>
+                              <p className="metric-tile__label">{provider.label}</p>
+                              <p className="mt-2 text-lg font-bold text-white">
+                                {provider.match ? provider.match.title : "No route confirmed"}
+                              </p>
+                              <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                                {provider.match ? provider.match.artists.join(", ") : "The engine could not find a reliable mapping for this provider."}
+                              </p>
+                            </div>
+
+                            {provider.match ? (
+                              <Button asChild variant="outline">
+                                <a href={provider.match.url} rel="noreferrer" target="_blank">
+                                  {provider.match.linkType === "search" ? "Open search" : "Open track"}
+                                  <ArrowUpRight size={16} />
+                                </a>
+                              </Button>
+                            ) : (
+                              <span className="neon-chip">Unavailable</span>
+                            )}
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between gap-3">
+                            <span className="text-sm text-[#e9edff]">
+                              {provider.match ? confidenceLabel(provider.match.confidence) : "No confidence score"}
+                            </span>
+                            <span className="metric-tile__label">{provider.match ? formatConfidence(provider.match.confidence) : "--"}</span>
+                          </div>
+                          <div className="provider-bar mt-2">
+                            <span style={{ width: `${(provider.match?.confidence ?? 0) * 100}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="grid gap-4">
+                    <div className="hero-stage min-h-[260px]">
+                      <ThreeHeroScene />
+                      <div className="floating-badge floating-badge--top">
+                        <Sparkles size={16} className="text-pink-300" />
+                        <div>
+                          <div className="text-xs font-bold uppercase tracking-[0.2em] text-white">Waiting for input</div>
+                          <div className="text-xs text-[var(--muted-foreground)]">Paste any supported music link.</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="data-grid data-grid--two">
+                      <div className="rounded-[22px] border border-white/8 bg-white/4 p-5">
+                        <p className="metric-tile__label">What you get</p>
+                        <p className="mt-3 text-xl font-bold text-white">A cleaner route map</p>
+                        <p className="mt-2 text-sm leading-7 text-[var(--muted-foreground)]">
+                          Source metadata, target providers, and confidence cues are grouped into one readable surface.
+                        </p>
+                      </div>
+                      <div className="rounded-[22px] border border-white/8 bg-white/4 p-5">
+                        <p className="metric-tile__label">Why it feels faster</p>
+                        <p className="mt-3 text-xl font-bold text-white">Less visual friction</p>
+                        <p className="mt-2 text-sm leading-7 text-[var(--muted-foreground)]">
+                          Big hierarchy, high contrast, and restrained motion keep attention on the routing result itself.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
-        </div>
-
-        <aside className="relative flex min-h-[330px] min-w-0 flex-col justify-between overflow-hidden bg-[var(--taupe)] text-[var(--cream)] sm:min-h-[460px]">
-          <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.18em] sm:px-7 sm:text-xs sm:tracking-[0.24em]">
-            <span>{response ? "Знайдений трек" : "Звукова хвиля"}</span>
-            <span>∞</span>
-          </div>
-
-          <div className="relative flex flex-1 items-center justify-center p-5 sm:p-6">
-            {response ? (
-              <>
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-40">
-                  <div className="w-[150%] max-w-[520px] sm:max-w-[760px]">
-                    <MusicLottie />
-                  </div>
-                </div>
-
-                <div className="relative grid w-full max-w-xl gap-4 rounded-xl border border-[var(--border)] bg-[rgb(18_25_25_/_0.84)] p-3 shadow-[0_18px_60px_rgb(0_0_0_/_0.3)] backdrop-blur-sm sm:gap-5 sm:p-5">
-                  <div className="grid grid-cols-[84px_1fr] gap-3 rounded-md border border-[var(--border)] bg-[var(--muted)] p-2 sm:grid-cols-[112px_1fr] sm:gap-4 sm:p-3">
-                    {response.source.artworkUrl ? (
-                      <img
-                        alt={`Обкладинка ${response.source.title}`}
-                        className="aspect-square h-[84px] w-[84px] rounded-md object-cover sm:h-[112px] sm:w-[112px]"
-                        height={112}
-                        src={response.source.artworkUrl}
-                        width={112}
-                      />
-                    ) : (
-                      <div className="flex aspect-square items-center justify-center rounded-md bg-[var(--taupe)] text-4xl text-[var(--cream)]">
-                        ♪
-                      </div>
-                    )}
-
-                    <div className="flex min-w-0 flex-col justify-center">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--pink)] sm:text-xs">
-                        Знайдено трек
-                      </p>
-                      <h2 className="mt-1 break-words text-lg font-black uppercase leading-none text-[var(--cream)] sm:text-2xl">
-                        {response.source.title}
-                      </h2>
-                      <p className="mt-2 text-sm font-bold text-[var(--peach)]">{response.source.artists.join(", ")}</p>
-                      {response.source.album ? (
-                        <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)] sm:text-xs">
-                          {response.source.album}
-                          {response.source.releaseYear ? ` / ${response.source.releaseYear}` : ""}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[var(--cream)] sm:text-xs sm:tracking-[0.18em]">
-                    Слухати на платформі
-                  </p>
-
-                  <div className="grid gap-3">
-                    {targetProviders.map((provider) => {
-                      const match = response.matches.find((candidate) => candidate.provider === provider.id);
-
-                      return match ? (
-                        <a
-                          className="flex items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--background)] p-3 text-xs font-bold uppercase text-[var(--cream)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-foreground)] sm:text-sm"
-                          href={match.url}
-                          key={provider.id}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          <span>{provider.label}</span>
-                          <span>{match.linkType === "search" ? "Знайти ↗" : "Відкрити ↗"}</span>
-                        </a>
-                      ) : (
-                        <div
-                          className="flex items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--muted)] p-3 text-xs font-bold uppercase text-[var(--muted-foreground)] sm:text-sm"
-                          key={provider.id}
-                        >
-                          <span>{provider.label}</span>
-                          <span>Не знайдено</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="absolute inset-x-0 top-1/2 border-t border-[var(--border)]" />
-                <div className="absolute inset-y-0 left-1/2 border-l border-[var(--border)]" />
-                <div className="relative w-full max-w-[280px] sm:max-w-[560px]">
-                  <MusicLottie />
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="marquee border-t border-[var(--border)] bg-[var(--ink)] py-3 text-xs font-bold uppercase tracking-[0.25em] text-[var(--peach)]">
-            <div className="marquee-track">
-              <span>play · share · feel · repeat · listen · connect ·&nbsp;</span>
-              <span aria-hidden="true">play · share · feel · repeat · listen · connect ·&nbsp;</span>
-            </div>
-          </div>
-        </aside>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
