@@ -1,6 +1,7 @@
 import { NavigationWheel } from "@/widgets/navigation-wheel/ui/navigation-wheel";
+import { StyledComponentsRegistry } from "@/shared/lib/styled-components-registry";
 import type { Metadata } from "next";
-import "./globals.css";
+import "./globals.scss";
 
 export const metadata: Metadata = {
   title: "Музика порятунок душі | The Check",
@@ -15,8 +16,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="uk">
       <body suppressHydrationWarning>
-        {children}
-        <NavigationWheel />
+        <StyledComponentsRegistry>
+          {children}
+          <NavigationWheel />
+        </StyledComponentsRegistry>
       </body>
     </html>
   );

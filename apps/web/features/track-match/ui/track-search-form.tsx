@@ -1,8 +1,109 @@
 import type { FormEvent } from "react";
-import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Input } from "@/shared/ui/input";
-import { Label } from "@/shared/ui/label";
+import styled from "styled-components";
+
+const Card = styled.div`
+  margin: 0 auto;
+  width: 100%;
+  max-width: 36rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 18%);
+`;
+
+const CardHeader = styled.div`
+  display: grid;
+  gap: 0.375rem;
+  padding: 1.5rem;
+`;
+
+const CardTitle = styled.h2`
+  margin: 0;
+  color: var(--cream);
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+`;
+
+const CardDescription = styled.p`
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.5;
+`;
+
+const CardContent = styled.div`
+  padding: 0 1.5rem 1.5rem;
+`;
+
+const Form = styled.form`
+  display: grid;
+  gap: 1rem;
+`;
+
+const Fieldset = styled.div`
+  display: grid;
+  gap: 0.5rem;
+`;
+
+const Label = styled.label`
+  color: var(--peach);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+`;
+
+const Input = styled.input`
+  height: 3rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--background);
+  padding: 0 0.875rem;
+  color: var(--cream);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  &:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px rgb(237 49 124 / 20%);
+  }
+`;
+
+const SubmitButton = styled.button`
+  height: 3rem;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background 180ms ease, opacity 180ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--peach);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+`;
+
+const ErrorMessage = styled.p`
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.875rem;
+  font-weight: 600;
+`;
 
 type TrackSearchFormProps = {
   trackUrl: string;
@@ -20,40 +121,29 @@ export function TrackSearchForm({
   onSubmit
 }: TrackSearchFormProps) {
   return (
-    <Card className="mx-auto w-full max-w-xl border-[var(--border)] bg-[var(--card)] shadow-[0_18px_60px_rgb(0_0_0_/_0.18)]">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-2xl font-black uppercase tracking-[-0.06em] text-[var(--cream)] sm:text-3xl">
-          Знайти трек
-        </CardTitle>
-        <CardDescription className="text-[var(--muted-foreground)]">
-          Встав посилання на пісню, щоб знайти її на інших музичних платформах.
-        </CardDescription>
+        <CardTitle>Знайти трек</CardTitle>
+        <CardDescription>Встав посилання на пісню, щоб знайти її на інших музичних платформах.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="grid gap-4" onSubmit={onSubmit}>
-          <div className="grid gap-2">
-            <Label className="font-bold uppercase tracking-[0.14em] text-[var(--peach)]" htmlFor="track-url">
-              Посилання на трек
-            </Label>
+        <Form onSubmit={onSubmit}>
+          <Fieldset>
+            <Label htmlFor="track-url">Посилання на трек</Label>
             <Input
-              className="h-12 rounded-none border-[var(--border)] bg-[var(--background)] text-[var(--cream)] placeholder:text-[var(--muted-foreground)]"
               id="track-url"
               placeholder="spotify.com / music.youtube.com / music.apple.com"
               value={trackUrl}
               onChange={(event) => onTrackUrlChange(event.target.value)}
             />
-          </div>
+          </Fieldset>
 
-          <Button
-            className="h-12 w-full rounded-none bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--peach)]"
-            disabled={isLoading || !trackUrl}
-            type="submit"
-          >
+          <SubmitButton disabled={isLoading || !trackUrl} type="submit">
             {isLoading ? "Шукаємо..." : "Знайти"}
-          </Button>
+          </SubmitButton>
 
-          {error ? <p className="text-sm font-medium text-[var(--destructive)]">{error}</p> : null}
-        </form>
+          {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+        </Form>
       </CardContent>
     </Card>
   );

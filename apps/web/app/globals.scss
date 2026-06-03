@@ -1,0 +1,160 @@
+@use "../shared/styles/tokens";
+@use "../shared/styles/breakpoints" as *;
+@import url("tailwindcss");
+
+:root {
+  --pink: #{tokens.$pink};
+  --pink-soft: #{tokens.$pink-soft};
+  --pink-hot: #{tokens.$pink-hot};
+  --peach: #{tokens.$peach};
+  --taupe: #{tokens.$taupe};
+  --cream: #{tokens.$cream};
+  --ink: #{tokens.$ink};
+  --background: #{tokens.$background};
+  --foreground: #{tokens.$foreground};
+  --card: #{tokens.$card};
+  --card-foreground: #{tokens.$card-foreground};
+  --muted: #{tokens.$muted};
+  --muted-foreground: #{tokens.$muted-foreground};
+  --border: #{tokens.$border};
+  --input: #{tokens.$input};
+  --ring: #{tokens.$ring};
+  --primary: #{tokens.$primary};
+  --primary-foreground: #{tokens.$primary-foreground};
+  --secondary: #{tokens.$secondary};
+  --secondary-foreground: #{tokens.$secondary-foreground};
+  --accent: #{tokens.$accent};
+  --accent-foreground: #{tokens.$accent-foreground};
+  --destructive: #{tokens.$destructive};
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(145deg, #030808 0%, #050b0b 34%, #060d0d 62%, #030808 100%);
+  pointer-events: none;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("/brutalist-swirl-dark-texture.png") center center / cover no-repeat;
+  filter: grayscale(1) brightness(0.34) contrast(1.52);
+  mix-blend-mode: normal;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.text-outline {
+  color: var(--pink);
+  -webkit-text-stroke: 2px var(--cream);
+}
+
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 14s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track span {
+  flex: none;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@include laptop-short {
+  .hero-copy {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+
+  .hero-title {
+    font-size: clamp(4rem, 6.5vw, 6rem) !important;
+    line-height: 0.78 !important;
+  }
+
+  .hero-copy p:last-child {
+    margin-top: 1rem !important;
+  }
+
+  .search-panel {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}
+
+@include mobile {
+  .text-outline {
+    -webkit-text-stroke-width: 3px;
+  }
+}

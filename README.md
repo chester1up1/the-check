@@ -10,7 +10,7 @@
 
 - Monorepo: `pnpm` + `Turborepo`
 - Frontend: `Next.js` App Router + `TypeScript`
-- UI: `shadcn/ui` + `Tailwind CSS`
+- UI: `styled-components` + `SCSS`, `Tailwind CSS` only as support layer for `shadcn/ui`
 - Backend: `NestJS` + `TypeScript`
 - Database: `Supabase Postgres`
 - ORM: `Drizzle ORM`
@@ -51,7 +51,8 @@
 - `packages/matching/src`: окремі модулі для constants, normalization, scoring, ranking і matching types
 - `packages/providers/src`: contracts, errors, URL utils, provider adapters, resolver services і search fallback builders
 - `apps/api/src/match`: request parsing, candidate mapping, response factory, error mapping і тонкий orchestration service
-- `apps/web`: Feature-Sliced Design структура з `app`, `pages`, `widgets`, `features`, `entities` і `shared` шарами
+- `apps/web`: Feature-Sliced Design структура з `app`, `views`, `widgets`, `features`, `entities` і `shared` шарами
+  з `styled-components` для custom UI та `SCSS` для global styles, tokens і responsive rules
 
 Це дає:
 
@@ -62,11 +63,17 @@
 У web-шарі зараз використовується FSD baseline:
 
 - `app`: тільки routing, layout і global styles
-- `pages`: route-level composition
+- `views`: route-level composition
 - `widgets`: великі compositional UI-блоки сторінок
 - `features`: user actions і сценарії, наприклад track match flow
 - `entities`: domain-facing UI для track/result presentation
 - `shared`: ui-kit, config, assets і low-level utilities
+
+Стратегія стилізації в `apps/web` тепер така:
+
+- `styled-components`: основний спосіб стилізації custom views/widgets/features/entities
+- `SCSS`: глобальні tokens, reset, animations і breakpoint-driven rules
+- `Tailwind CSS`: лишається лише як support layer для `shadcn/ui`, коли ці примітиви справді потрібні
 
 ## Поточний стан
 

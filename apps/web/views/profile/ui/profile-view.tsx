@@ -1,6 +1,6 @@
 import { PlaceholderPage } from "@/widgets/placeholder-page/ui/placeholder-page";
 
-export function ProfilePage() {
+export function ProfileView() {
   return (
     <PlaceholderPage
       description="Майбутній простір користувача: улюблені треки, історія пошуку та персональні музичні посилання."

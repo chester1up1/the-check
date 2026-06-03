@@ -5,7 +5,7 @@
 - Package manager: `pnpm`
 - Monorepo: `Turborepo`
 - Frontend: `Next.js` App Router + `TypeScript`
-- UI: `shadcn/ui` + `Tailwind CSS`
+- UI: `styled-components` + `SCSS` for custom web UI, `Tailwind CSS` only as support layer for `shadcn/ui`
 - Backend: `NestJS` + `TypeScript`
 - API: REST initially
 - Database: `Supabase Postgres`
@@ -78,7 +78,7 @@ Provider-specific logic не повинна протікати в `packages/matc
 - `apps/api/src/match/match-error.mapper.ts`: domain-to-HTTP error translation
 - `apps/api/src/match/match.service.ts`: thin orchestration layer
 
-- `apps/web/pages/*`: route-level composition поверх FSD шарів
+- `apps/web/views/*`: route-level composition поверх FSD шарів
 - `apps/web/widgets/*`: composable presentation blocks для landing/search/results shell
 - `apps/web/features/track-match/*`: client-side match submission flow
 - `apps/web/entities/track/*`: domain-facing result presentation
@@ -89,16 +89,24 @@ Provider-specific logic не повинна протікати в `packages/matc
 `apps/web` переведено на Feature-Sliced Design, щоб зменшити зв'язність між route-файлами, UI kit і user flows.
 
 - `apps/web/app`: Next.js App Router shell, route entrypoints, `globals.css`
-- `apps/web/pages/*`: route-level composition без дрібної бізнес-логіки
+- `apps/web/app`: Next.js App Router shell, route entrypoints, `globals.scss`
+- `apps/web/views/*`: route-level composition без дрібної бізнес-логіки
 - `apps/web/widgets/*`: великі UI-блоки на кшталт navigation wheel, home search, home results, placeholder page
 - `apps/web/features/track-match/*`: paste-to-result use case, API config, submit-flow hook, search form
 - `apps/web/entities/track/*`: presentation components для source track і provider match list
-- `apps/web/shared/*`: shadcn-based UI primitives, assets, config і utility helpers
+- `apps/web/shared/*`: styled-components registry, assets, shared config, SCSS tokens/mixins і optional shadcn-compatible UI helpers
+
+Стильовий baseline для `apps/web`:
+
+- custom route/widget/entity/feature UI стилізується через `styled-components`
+- глобальні design tokens, keyframes і breakpoint rules живуть у `SCSS`
+- `Tailwind CSS` більше не є primary styling layer для продуктового UI
+- `Tailwind` зберігається тільки для сумісності з `shadcn/ui`, якщо ці примітиви потрібні
 
 Правило залежностей для web-шару:
 
-- `app` може імпортувати `pages`, `widgets`, `features`, `entities`, `shared`
-- `pages` можуть композиційно використовувати `widgets`, `features`, `entities`, `shared`
+- `app` може імпортувати `views`, `widgets`, `features`, `entities`, `shared`
+- `views` можуть композиційно використовувати `widgets`, `features`, `entities`, `shared`
 - `widgets` можуть використовувати `features`, `entities`, `shared`
 - `features` можуть використовувати `entities` і `shared`
 - `entities` можуть використовувати тільки `shared`

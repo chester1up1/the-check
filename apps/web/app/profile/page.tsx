@@ -1,5 +1,5 @@
-import { ProfilePage } from "@/pages/profile/ui/profile-page";
+import { ProfileView } from "@/views/profile/ui/profile-view";
 
 export default function Page() {
-  return <ProfilePage />;
+  return <ProfileView />;
 }
